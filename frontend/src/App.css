@@ -1,0 +1,25 @@
+/* src/App.css */
+body, .app-container, .sidebar-container, .dashboard-section {
+  font-family: 'Roboto', 'Work Sans', sans-serif;
+}
+body {
+  overflow: hidden !important;
+  height: 100vh;
+}
+
+
+.app-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden; /* Prevent body scroll */
+}
+
+
+.main-content {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  background: #f6f7fc;
+  display: flex;
+  flex-direction: column;
+}

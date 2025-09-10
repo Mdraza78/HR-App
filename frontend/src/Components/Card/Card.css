@@ -1,0 +1,52 @@
+/* src/Components/Card/Card.css */
+.card-container {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px 30px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 140px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #3c3c3c;
+  margin-bottom: 8px;
+}
+
+.card-icon {
+  background-color: #e7f3ff;
+  border-radius: 50%;  /* Makes it a perfect circle */
+  padding: 8px;        /* Increased padding for better circle size */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;         /* Fixed width for consistent circle */
+  height: 40px;        /* Fixed height for consistent circle */
+}
+
+.card-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #18181b;
+  margin: 0;
+}
+
+.card-change {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-top: 12px;
+}
+
+.card-change.positive {
+  color: #15b77a;
+}
+
+.card-change.negative {
+  color: #ee4444;
+}

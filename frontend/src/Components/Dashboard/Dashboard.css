@@ -1,0 +1,26 @@
+/* src/Components/Dashboard/Dashboard.css */
+.dashboard-section {
+  flex: 1;
+  padding: 2rem 3rem;
+  background-color: #f6f7fc;
+  overflow-y: auto;
+}
+
+.dashboard-header h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: #18181b;
+}
+
+.dashboard-header p {
+  color: #767676;
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.8rem;
+}

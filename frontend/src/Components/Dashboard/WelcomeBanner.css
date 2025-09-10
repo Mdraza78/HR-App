@@ -1,0 +1,187 @@
+/* src/Components/Dashboard/WelcomeBanner.css */
+.welcome-banner {
+  position: relative;
+  background: linear-gradient(90deg, #1788C7 70%, #1366a9 100%);
+  border-radius: 28px;
+  padding: 2.2rem 2.4rem;
+  margin-bottom: 2.3rem;
+  overflow: hidden;
+  color: #fff;
+}
+
+.banner-content {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+}
+
+.banner-left {
+  flex: 1;
+}
+
+.banner-right {
+  flex-shrink: 0;
+  margin-left: 2rem;
+}
+
+.banner-greeting {
+  font-size: 2.3rem;
+  font-weight: 450;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.5px;
+}
+
+.wave {
+  margin-left: 8px;
+  font-size: 2.2rem;
+  animation: wave-animation 1.4s infinite;
+  display: inline-block;
+  transform-origin: 70% 70%;
+}
+
+@keyframes wave-animation {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(-14deg); }
+  20% { transform: rotate(8deg); }
+  40% { transform: rotate(14deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.banner-subtext {
+  font-size: 1.25rem;
+  margin-bottom: 22px;
+  color: #e0ecfb;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.banner-actions {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+}
+
+.banner-btn {
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  border: none;
+  outline: none;
+  border-radius: 12px;
+  padding: 0.55rem 1.4rem;
+  font-size: 1.09rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(23,136,199,0.13);
+  transition: background 0.2s ease;
+}
+
+.banner-btn:hover {
+  background: rgba(255,255,255,0.28);
+}
+
+.banner-link {
+  display: flex;
+  align-items: center;
+  font-size: 1.09rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  padding: 0.55rem 1.3rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.banner-link:hover {
+  background: rgba(255,255,255,0.16);
+}
+
+.banner-icon-wrapper {
+  position: relative;
+  width: 140px;  /* Increased from 140px */
+  height: 140px; /* Increased from 140px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.banner-icon-bg {
+  position: absolute;
+  width: 135px;  /* Increased from 130px */
+  height: 135px; /* Increased from 130px */
+  border-radius: 50%;
+  background: rgba(255,255,255,0.17);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.banner-message-icon {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  /* Keep icon size at 52px as specified in JSX */
+}
+
+
+.banner-back-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.circle-1 {
+  width: 105px;
+  height: 105px;
+  background: rgba(255,255,255,0.10);
+  left: 24px;
+  bottom: -26px;
+  z-index: 1;
+}
+
+.circle-2 {
+  width: 170px;
+  height: 170px;
+  background: rgba(255,255,255,0.12);
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(40%, -40%);
+  z-index: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .banner-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  
+  .banner-right {
+    margin-left: 0;
+  }
+  
+  .banner-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .banner-greeting {
+    font-size: 2rem;
+    justify-content: center;
+  }
+  
+  .circle-2 {
+    transform: translate(30%, -30%);
+  }
+}

@@ -1,0 +1,22 @@
+/* src/Components/MenuToggle/MenuToggle.css */
+.menu-toggle-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  color: #209bde!important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.menu-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.menu-toggle-btn:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.15);
+}
