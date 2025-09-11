@@ -2,13 +2,15 @@
 import React from "react";
 import Card from "../Card/Card";
 import WelcomeBanner from "./WelcomeBanner";
-import "./Dashboard.css";
 import MenuToggle from "../MenuToggle/MenuToggle";
+import "./Dashboard.css";
 
-const Dashboard = () => {
+const Dashboard = ({ isMenuOpen, onMenuToggle }) => {
   return (
     <section className="dashboard-section">
-      <MenuToggle/>
+      <div className="dashboard-header-top">
+        <MenuToggle isMenuOpen={isMenuOpen} onToggle={onMenuToggle} />
+      </div>
       <WelcomeBanner />
       <header className="dashboard-header">
         <h1>Dashboard Overview</h1>

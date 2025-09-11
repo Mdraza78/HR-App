@@ -7,32 +7,25 @@ const WelcomeBanner = () => {
   const [greeting, setGreeting] = useState("");
 
   useEffect(() => {
-  const updateGreeting = () => {
-  // Use Intl.DateTimeFormat for accurate IST time
-  const now = new Date();
-  const hours = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"})).getHours();
+    const updateGreeting = () => {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const istTime = new Date(utc + (5.5 * 60 * 60 * 1000));
+      const hours = istTime.getHours();
 
-  console.log("IST hours:", hours); // For debugging
+      if (hours >= 4 && hours < 12) {
+        setGreeting("Good Morning!");
+      } else if (hours >= 12 && hours < 17) {
+        setGreeting("Good Afternoon!");
+      } else if (hours >= 17 && hours < 21) {
+        setGreeting("Good Evening!");
+      } else {
+        setGreeting("Good Night!");
+      }
+    };
 
-  if (hours >= 4 && hours < 12) {
-    setGreeting("Good Morning!");
-  } else if (hours >= 12 && hours < 17) {
-    setGreeting("Good Afternoon!");
-  } else if (hours >= 17 && hours < 21) {
-    setGreeting("Good Evening!");
-  } else {
-    setGreeting("Good Night!");
-  }
-};
-
-
-    // Update immediately
     updateGreeting();
-
-    // Update every minute to keep it accurate
     const interval = setInterval(updateGreeting, 60000);
-
-    // Cleanup interval on unmount
     return () => clearInterval(interval);
   }, []);
 

@@ -22,4 +22,28 @@ body {
   background: #f6f7fc;
   display: flex;
   flex-direction: column;
+   transition: all 0.3s ease;
+}
+.app {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+.main-content {
+  flex: 1;
+ 
+}
+
+/* Responsive behavior */
+@media (max-width: 768px) {
+  .app {
+    flex-direction: column;
+  }
+  
+  .sidebar-container {
+    width: 100%;
+    height: auto;
+  }
 }

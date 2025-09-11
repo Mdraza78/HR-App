@@ -6,6 +6,13 @@
   overflow-y: auto;
 }
 
+.dashboard-header-top {
+  display: flex;
+  justify-content: flex-start; /* Changed to left alignment */
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+}
+
 .dashboard-header h1 {
   font-size: 2.4rem;
   font-weight: 700;

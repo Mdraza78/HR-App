@@ -1,22 +1,27 @@
 /* src/Components/MenuToggle/MenuToggle.css */
 .menu-toggle-btn {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
   border: none;
   border-radius: 8px;
   padding: 8px;
   cursor: pointer;
-  color: #209bde!important;
+  color: #374151;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .menu-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  color: #209bde;
+  transform: scale(1.1);
 }
 
 .menu-toggle-btn:focus {
   outline: none;
-  background: rgba(255, 255, 255, 0.15);
+  color: #209bde;
+}
+
+.menu-toggle-btn:active {
+  transform: scale(0.95);
 }
