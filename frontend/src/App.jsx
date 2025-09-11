@@ -1,10 +1,12 @@
-// src/App.jsx
 import React, { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Sidebar from "./Components/Sidebar/Sidebar";
 import Dashboard from "./Components/Dashboard/Dashboard";
 import EmployeeManagement from "./Components/EmployeeManagement/EmployeeManagement";
 import AttendanceLeave from "./Components/AttendanceLeave/AttendanceLeave";
+import PayrollProcessing from "./Components/PayrollProcessing/PayrollProcessing";
+import RecruitmentManagement from "./Components/RecruitementManagement/RecruitementManagement";
+import PerformanceTracking from "./Components/PerformanceTracking/PerformanceTracking";
 import "./App.css";
 
 function App() {
@@ -29,19 +31,13 @@ function App() {
                 />
               } 
             />
-            {/* Additional routes */}
             <Route 
               path="/employee" 
               element={<EmployeeManagement/>} 
             />
             <Route 
               path="/payroll" 
-              element={
-                <div style={{ padding: '2rem' }}>
-                  <h1>Payroll Processing</h1>
-                  <p>Payroll processing content coming soon...</p>
-                </div>
-              } 
+              element={<PayrollProcessing/>} 
             />
             <Route 
               path="/attendance" 
@@ -49,21 +45,11 @@ function App() {
             />
             <Route 
               path="/recruitment" 
-              element={
-                <div style={{ padding: '2rem' }}>
-                  <h1>Recruitment</h1>
-                  <p>Recruitment content coming soon...</p>
-                </div>
-              } 
+              element={<RecruitmentManagement/>} 
             />
             <Route 
               path="/performance" 
-              element={
-                <div style={{ padding: '2rem' }}>
-                  <h1>Performance Tracking</h1>
-                  <p>Performance tracking content coming soon...</p>
-                </div>
-              } 
+              element={<PerformanceTracking/>} 
             />
           </Routes>
         </div>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Calendar, Clock, CheckCircle, XCircle, Plus, Search, Filter, Download, Eye, Edit, Trash2, CalendarDays, User, BarChart3, Check, X } from "lucide-react";
+import { Calendar, Clock, CheckCircle, XCircle, Plus, Search, Filter, Download, Eye, Edit, Trash2, CalendarDays, User, BarChart3, Check, X, Briefcase } from "lucide-react";
 import "./AttendanceLeave.css";
 
 const initialAttendanceData = [
@@ -74,14 +74,54 @@ const initialLeaveData = [
   }
 ];
 
+// NEW: Initial Leave Balances Data
+const initialLeaveBalances = [
+  {
+    id: 1,
+    employeeId: 1,
+    employeeName: "John Doe",
+    department: "Engineering",
+    position: "Senior Developer",
+    annualLeave: { total: 21, used: 3, remaining: 18 },
+    sickLeave: { total: 10, used: 0, remaining: 10 },
+    personalLeave: { total: 5, used: 3, remaining: 2 },
+    emergencyLeave: { total: 3, used: 0, remaining: 3 }
+  },
+  {
+    id: 2,
+    employeeId: 2,
+    employeeName: "Jane Smith",
+    department: "Marketing",
+    position: "Marketing Manager",
+    annualLeave: { total: 21, used: 2, remaining: 19 },
+    sickLeave: { total: 10, used: 1, remaining: 9 },
+    personalLeave: { total: 5, used: 0, remaining: 5 },
+    emergencyLeave: { total: 3, used: 0, remaining: 3 }
+  },
+  {
+    id: 3,
+    employeeId: 3,
+    employeeName: "Mike Johnson",
+    department: "Finance",
+    position: "Financial Analyst",
+    annualLeave: { total: 18, used: 5, remaining: 13 },
+    sickLeave: { total: 8, used: 2, remaining: 6 },
+    personalLeave: { total: 4, used: 1, remaining: 3 },
+    emergencyLeave: { total: 2, used: 1, remaining: 1 }
+  }
+];
+
 function AttendanceLeave() {
   const [activeTab, setActiveTab] = useState("attendance");
   const [attendanceData, setAttendanceData] = useState(initialAttendanceData);
   const [leaveData, setLeaveData] = useState(initialLeaveData);
+  const [leaveBalances, setLeaveBalances] = useState(initialLeaveBalances); // NEW
   const [showAttendanceForm, setShowAttendanceForm] = useState(false);
   const [showLeaveForm, setShowLeaveForm] = useState(false);
   const [showLeaveDetails, setShowLeaveDetails] = useState(false);
+  const [showBalanceModal, setShowBalanceModal] = useState(false); // NEW
   const [selectedLeave, setSelectedLeave] = useState(null);
+  const [selectedBalance, setSelectedBalance] = useState(null); // NEW
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -107,9 +147,21 @@ function AttendanceLeave() {
     status: "Pending"
   });
 
+  // NEW: Balance form state
+  const [balanceForm, setBalanceForm] = useState({
+    employeeId: "",
+    employeeName: "",
+    department: "",
+    position: "",
+    annualLeaveTotal: "",
+    sickLeaveTotal: "",
+    personalLeaveTotal: "",
+    emergencyLeaveTotal: ""
+  });
+
   const ITEMS_PER_PAGE = 10;
 
-  // Handle form changes
+  // Handle form changes (existing code remains the same)
   const handleAttendanceFormChange = (e) => {
     const { name, value } = e.target;
     setAttendanceForm(prev => ({
@@ -117,7 +169,6 @@ function AttendanceLeave() {
       [name]: value
     }));
 
-    // Calculate working hours automatically
     if (name === "checkIn" || name === "checkOut") {
       const checkIn = name === "checkIn" ? value : attendanceForm.checkIn;
       const checkOut = name === "checkOut" ? value : attendanceForm.checkOut;
@@ -143,7 +194,6 @@ function AttendanceLeave() {
       [name]: value
     }));
 
-    // Calculate days automatically
     if (name === "startDate" || name === "endDate") {
       const startDate = name === "startDate" ? value : leaveForm.startDate;
       const endDate = name === "endDate" ? value : leaveForm.endDate;
@@ -162,7 +212,16 @@ function AttendanceLeave() {
     }
   };
 
-  // Filter data
+  // NEW: Handle balance form changes
+  const handleBalanceFormChange = (e) => {
+    const { name, value } = e.target;
+    setBalanceForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // Filter data (existing code remains the same)
   const filteredAttendance = attendanceData.filter(record => {
     const matchesSearch = record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          record.date.includes(searchTerm);
@@ -177,14 +236,31 @@ function AttendanceLeave() {
     return matchesSearch && matchesFilter;
   });
 
-  // Pagination
-  const currentData = activeTab === "attendance" ? filteredAttendance : filteredLeave;
+  // NEW: Filter leave balances
+  const filteredBalances = leaveBalances.filter(balance => {
+    const matchesSearch = balance.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         balance.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         balance.position.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesSearch;
+  });
+
+  // Pagination (updated to handle balances)
+  const getCurrentData = () => {
+    switch(activeTab) {
+      case "attendance": return filteredAttendance;
+      case "leave": return filteredLeave;
+      case "balances": return filteredBalances;
+      default: return [];
+    }
+  };
+
+  const currentData = getCurrentData();
   const totalPages = Math.ceil(currentData.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const currentItems = currentData.slice(startIndex, endIndex);
 
-  // Handle submissions
+  // Handle submissions (existing code remains the same)
   const handleAttendanceSubmit = (e) => {
     e.preventDefault();
     if (editingAttendance) {
@@ -239,7 +315,51 @@ function AttendanceLeave() {
     setShowLeaveForm(false);
   };
 
-  // Handle attendance edit/delete
+  // NEW: Handle balance submission
+  const handleBalanceSubmit = (e) => {
+    e.preventDefault();
+    const newBalance = {
+      id: Math.max(...leaveBalances.map(b => b.id), 0) + 1,
+      employeeId: parseInt(balanceForm.employeeId),
+      employeeName: balanceForm.employeeName,
+      department: balanceForm.department,
+      position: balanceForm.position,
+      annualLeave: { 
+        total: parseInt(balanceForm.annualLeaveTotal), 
+        used: 0, 
+        remaining: parseInt(balanceForm.annualLeaveTotal) 
+      },
+      sickLeave: { 
+        total: parseInt(balanceForm.sickLeaveTotal), 
+        used: 0, 
+        remaining: parseInt(balanceForm.sickLeaveTotal) 
+      },
+      personalLeave: { 
+        total: parseInt(balanceForm.personalLeaveTotal), 
+        used: 0, 
+        remaining: parseInt(balanceForm.personalLeaveTotal) 
+      },
+      emergencyLeave: { 
+        total: parseInt(balanceForm.emergencyLeaveTotal), 
+        used: 0, 
+        remaining: parseInt(balanceForm.emergencyLeaveTotal) 
+      }
+    };
+    setLeaveBalances(prev => [...prev, newBalance]);
+    setBalanceForm({
+      employeeId: "",
+      employeeName: "",
+      department: "",
+      position: "",
+      annualLeaveTotal: "",
+      sickLeaveTotal: "",
+      personalLeaveTotal: "",
+      emergencyLeaveTotal: ""
+    });
+    setShowBalanceModal(false);
+  };
+
+  // Handle attendance edit/delete (existing code remains the same)
   const handleEditAttendance = (record) => {
     setEditingAttendance(record);
     setAttendanceForm({
@@ -258,13 +378,19 @@ function AttendanceLeave() {
     setAttendanceData(prev => prev.filter(record => record.id !== id));
   };
 
-  // Handle leave view details
+  // Handle leave view details (existing code remains the same)
   const handleViewLeaveDetails = (record) => {
     setSelectedLeave(record);
     setShowLeaveDetails(true);
   };
 
-  // Handle leave approve/reject from details modal
+  // NEW: Handle balance view details
+  const handleViewBalanceDetails = (balance) => {
+    setSelectedBalance(balance);
+    // You can add a balance details modal here if needed
+  };
+
+  // Handle leave approve/reject from details modal (existing code remains the same)
   const handleApproveLeaveFromDetails = () => {
     if (selectedLeave) {
       setLeaveData(prev => prev.map(record => 
@@ -283,7 +409,7 @@ function AttendanceLeave() {
     }
   };
 
-  // Close forms
+  // Close forms (existing code remains the same with balance additions)
   const handleCloseAttendanceForm = () => {
     setShowAttendanceForm(false);
     setEditingAttendance(null);
@@ -316,6 +442,21 @@ function AttendanceLeave() {
     setSelectedLeave(null);
   };
 
+  // NEW: Close balance modal
+  const handleCloseBalanceModal = () => {
+    setShowBalanceModal(false);
+    setBalanceForm({
+      employeeId: "",
+      employeeName: "",
+      department: "",
+      position: "",
+      annualLeaveTotal: "",
+      sickLeaveTotal: "",
+      personalLeaveTotal: "",
+      emergencyLeaveTotal: ""
+    });
+  };
+
   return (
     <div className="attendance-leave-container">
       {/* Header */}
@@ -346,13 +487,13 @@ function AttendanceLeave() {
                   <option value="absent">Absent</option>
                   <option value="late">Late</option>
                 </>
-              ) : (
+              ) : activeTab === "leave" ? (
                 <>
                   <option value="pending">Pending</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                 </>
-              )}
+              ) : null}
             </select>
           </div>
           <button className="export-btn">
@@ -362,7 +503,7 @@ function AttendanceLeave() {
         </div>
       </div>
 
-      {/* Tab Navigation */}
+      {/* Tab Navigation - UPDATED with Balances tab */}
       <div className="tab-navigation">
         <button
           className={`tab-btn ${activeTab === "attendance" ? "active" : ""}`}
@@ -377,6 +518,13 @@ function AttendanceLeave() {
         >
           <CalendarDays size={20} />
           Leave Management
+        </button>
+        <button
+          className={`tab-btn ${activeTab === "balances" ? "active" : ""}`}
+          onClick={() => setActiveTab("balances")}
+        >
+          <Briefcase size={20} />
+          Leave Balances
         </button>
         <button
           className={`tab-btn ${activeTab === "reports" ? "active" : ""}`}
@@ -518,6 +666,125 @@ function AttendanceLeave() {
         </div>
       )}
 
+      {/* NEW: Leave Balances Tab Content */}
+      {activeTab === "balances" && (
+        <div className="balances-content">
+          <div className="content-header">
+            <h3>Employee Leave Balances</h3>
+            <button
+              className="add-btn"
+              onClick={() => setShowBalanceModal(true)}
+            >
+              <Plus size={18} />
+              Add Balance
+            </button>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Position</th>
+                  <th>Annual Leave</th>
+                  <th>Sick Leave</th>
+                  <th>Personal Leave</th>
+                  <th>Emergency Leave</th>
+                  <th>Total Remaining</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentItems.map(balance => {
+                  const totalRemaining = balance.annualLeave.remaining + 
+                                       balance.sickLeave.remaining + 
+                                       balance.personalLeave.remaining + 
+                                       balance.emergencyLeave.remaining;
+                  return (
+                    <tr key={balance.id}>
+                      <td>
+                        <div className="employee-info">
+                          <User size={16} className="employee-icon" />
+                          <div>
+                            <div className="employee-name">{balance.employeeName}</div>
+                            <div className="employee-id">ID: {balance.employeeId}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{balance.department}</td>
+                      <td>{balance.position}</td>
+                      <td>
+                        <div className="balance-info">
+                          <div className="balance-numbers">
+                            {balance.annualLeave.remaining}/{balance.annualLeave.total}
+                          </div>
+                          <div className="balance-bar">
+                            <div 
+                              className="balance-used" 
+                              style={{
+                                width: `${(balance.annualLeave.used / balance.annualLeave.total) * 100}%`
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="balance-info">
+                          <div className="balance-numbers">
+                            {balance.sickLeave.remaining}/{balance.sickLeave.total}
+                          </div>
+                          <div className="balance-bar">
+                            <div 
+                              className="balance-used" 
+                              style={{
+                                width: `${(balance.sickLeave.used / balance.sickLeave.total) * 100}%`
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="balance-info">
+                          <div className="balance-numbers">
+                            {balance.personalLeave.remaining}/{balance.personalLeave.total}
+                          </div>
+                          <div className="balance-bar">
+                            <div 
+                              className="balance-used" 
+                              style={{
+                                width: `${(balance.personalLeave.used / balance.personalLeave.total) * 100}%`
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="balance-info">
+                          <div className="balance-numbers">
+                            {balance.emergencyLeave.remaining}/{balance.emergencyLeave.total}
+                          </div>
+                          <div className="balance-bar">
+                            <div 
+                              className="balance-used" 
+                              style={{
+                                width: `${(balance.emergencyLeave.used / balance.emergencyLeave.total) * 100}%`
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="total-remaining">{totalRemaining} days</span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {activeTab === "reports" && (
         <div className="reports-content">
           <h3>Attendance & Leave Reports</h3>
@@ -545,7 +812,7 @@ function AttendanceLeave() {
         </div>
       )}
 
-      {/* Attendance Form Modal */}
+      {/* Attendance Form Modal (existing code remains the same) */}
       {showAttendanceForm && (
         <div className="modal-backdrop">
           <div className="form-modal">
@@ -634,7 +901,7 @@ function AttendanceLeave() {
         </div>
       )}
 
-      {/* Leave Form Modal */}
+      {/* Leave Form Modal (existing code remains the same) */}
       {showLeaveForm && (
         <div className="modal-backdrop">
           <div className="form-modal">
@@ -722,133 +989,239 @@ function AttendanceLeave() {
         </div>
       )}
 
-      {/* Leave Details Modal */}
-
-{showLeaveDetails && selectedLeave && (
-  <div className="modal-backdrop">
-    <div className="details-modal">
-      <div className="details-header">
-        <h2>Leave Application Details</h2>
-        <button
-          className="close-btn"
-          onClick={handleCloseLeaveDetails}
-          title="Close"
-        >
-          <X size={20} />
-        </button>
-      </div>
-      
-      <div className="details-content">
-        <div className="details-grid">
-          <div className="detail-item">
-            <label>Employee ID:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.employeeId} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Employee Name:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.employeeName} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Leave Type:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.leaveType} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Applied Date:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.appliedDate} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Start Date:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.startDate} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>End Date:</label>
-            <input 
-              type="text" 
-              value={selectedLeave.endDate} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Total Days:</label>
-            <input 
-              type="text" 
-              value={`${selectedLeave.days} days`} 
-              readOnly 
-              className="detail-input"
-            />
-          </div>
-          <div className="detail-item">
-            <label>Current Status:</label>
-            <span className={`status-badge ${selectedLeave.status.toLowerCase()}`}>
-              {selectedLeave.status}
-            </span>
-          </div>
-          <div className="detail-item full-width">
-            <label>Reason:</label>
-            <textarea 
-              value={selectedLeave.reason} 
-              readOnly 
-              className="detail-textarea"
-              rows="3"
-            />
-          </div>
-        </div>
-      </div>
-
-      {selectedLeave.status === "Pending" && (
-        <div className="details-actions">
-          <div className="action-section">
-            <p className="action-text">Actions</p>
-            <div className="action-buttons-group">
-              <button
-                className="approve-btn-large"
-                onClick={handleApproveLeaveFromDetails}
-              >
-                <Check size={16} />
-                Approve Leave
-              </button>
-              <button
-                className="reject-btn-large"
-                onClick={handleRejectLeaveFromDetails}
-              >
-                <X size={16} />
-                Reject Leave
-              </button>
-            </div>
+      {/* NEW: Balance Form Modal */}
+      {showBalanceModal && (
+        <div className="modal-backdrop">
+          <div className="form-modal">
+            <h2>Add Leave Balance</h2>
+            <form onSubmit={handleBalanceSubmit}>
+              <div className="form-grid">
+                <div className="form-group">
+                  <label>Employee ID</label>
+                  <input
+                    type="number"
+                    name="employeeId"
+                    value={balanceForm.employeeId}
+                    onChange={handleBalanceFormChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Employee Name</label>
+                  <input
+                    type="text"
+                    name="employeeName"
+                    value={balanceForm.employeeName}
+                    onChange={handleBalanceFormChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Department</label>
+                  <input
+                    type="text"
+                    name="department"
+                    value={balanceForm.department}
+                    onChange={handleBalanceFormChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Position</label>
+                  <input
+                    type="text"
+                    name="position"
+                    value={balanceForm.position}
+                    onChange={handleBalanceFormChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Annual Leave (Days)</label>
+                  <input
+                    type="number"
+                    name="annualLeaveTotal"
+                    value={balanceForm.annualLeaveTotal}
+                    onChange={handleBalanceFormChange}
+                    min="0"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Sick Leave (Days)</label>
+                  <input
+                    type="number"
+                    name="sickLeaveTotal"
+                    value={balanceForm.sickLeaveTotal}
+                    onChange={handleBalanceFormChange}
+                    min="0"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Personal Leave (Days)</label>
+                  <input
+                    type="number"
+                    name="personalLeaveTotal"
+                    value={balanceForm.personalLeaveTotal}
+                    onChange={handleBalanceFormChange}
+                    min="0"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Emergency Leave (Days)</label>
+                  <input
+                    type="number"
+                    name="emergencyLeaveTotal"
+                    value={balanceForm.emergencyLeaveTotal}
+                    onChange={handleBalanceFormChange}
+                    min="0"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="form-actions">
+                <button type="submit" className="submit-btn">
+                  Add Balance
+                </button>
+                <button
+                  type="button"
+                  className="cancel-btn"
+                  onClick={handleCloseBalanceModal}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
-    </div>
-  </div>
-)}
 
+      {/* Leave Details Modal (existing code remains the same) */}
+      {showLeaveDetails && selectedLeave && (
+        <div className="modal-backdrop">
+          <div className="details-modal">
+            <div className="details-header">
+              <h2>Leave Application Details</h2>
+              <button
+                className="close-btn"
+                onClick={handleCloseLeaveDetails}
+                title="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="details-content">
+              <div className="details-grid">
+                <div className="detail-item">
+                  <label>Employee ID:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.employeeId} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Employee Name:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.employeeName} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Leave Type:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.leaveType} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Applied Date:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.appliedDate} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Start Date:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.startDate} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>End Date:</label>
+                  <input 
+                    type="text" 
+                    value={selectedLeave.endDate} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Total Days:</label>
+                  <input 
+                    type="text" 
+                    value={`${selectedLeave.days} days`} 
+                    readOnly 
+                    className="detail-input"
+                  />
+                </div>
+                <div className="detail-item">
+                  <label>Current Status:</label>
+                  <span className={`status-badge ${selectedLeave.status.toLowerCase()}`}>
+                    {selectedLeave.status}
+                  </span>
+                </div>
+                <div className="detail-item full-width">
+                  <label>Reason:</label>
+                  <textarea 
+                    value={selectedLeave.reason} 
+                    readOnly 
+                    className="detail-textarea"
+                    rows="3"
+                  />
+                </div>
+              </div>
+            </div>
 
+            {selectedLeave.status === "Pending" && (
+              <div className="details-actions">
+                <div className="action-section">
+                  <p className="action-text">Actions</p>
+                  <div className="action-buttons-group">
+                    <button
+                      className="approve-btn-large"
+                      onClick={handleApproveLeaveFromDetails}
+                    >
+                      <Check size={16} />
+                      Approve Leave
+                    </button>
+                    <button
+                      className="reject-btn-large"
+                      onClick={handleRejectLeaveFromDetails}
+                    >
+                      <X size={16} />
+                      Reject Leave
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

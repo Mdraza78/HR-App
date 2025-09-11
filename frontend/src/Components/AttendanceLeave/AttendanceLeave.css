@@ -1,9 +1,11 @@
+/* Main Container */
 .attendance-leave-container {
   padding: 2rem;
   background: #f7f8fa;
   min-height: 100vh;
 }
 
+/* Header */
 .attendance-header {
   display: flex;
   justify-content: space-between;
@@ -22,6 +24,7 @@
   align-items: center;
 }
 
+/* Search and Filter */
 .search-container, .filter-container {
   position: relative;
   display: flex;
@@ -146,6 +149,7 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  user-select: none;
 }
 
 .data-table th,
@@ -166,6 +170,10 @@
   text-align: center;
 }
 
+.data-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
 .employee-info {
   display: flex;
   align-items: center;
@@ -177,6 +185,19 @@
   color: #6b7280;
 }
 
+.employee-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.95rem;
+}
+
+.employee-id {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* Status Badges */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -205,6 +226,7 @@
   color: #92400e;
 }
 
+/* Action Buttons */
 .action-buttons {
   display: flex;
   gap: 0.75rem;
@@ -242,7 +264,6 @@
   background: #fee2e2;
 }
 
-/* View Details Button */
 .view-details-btn {
   display: flex;
   align-items: center;
@@ -263,7 +284,7 @@
   background: #1a7bb8;
 }
 
-/* Large Approve/Reject buttons for leave applications */
+/* Approve/Reject Buttons */
 .approve-btn, .reject-btn {
   border: none;
   cursor: pointer;
@@ -310,11 +331,51 @@
   display: block;
 }
 
-/* Update action-buttons for leave to center content */
 .leave-content .action-buttons {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* Leave Balances Specific Styles */
+.balance-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  min-width: 80px;
+}
+
+.balance-numbers {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.balance-bar {
+  width: 60px;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.balance-used {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.total-remaining {
+  font-weight: 700;
+  color: #059669;
+  font-size: 1rem;
+  padding: 0.25rem 0.75rem;
+  background: rgba(16, 185, 129, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 /* Pagination */
@@ -532,6 +593,7 @@
 
 .details-content {
   padding: 2rem;
+  user-select: text;
 }
 
 .details-grid {
@@ -559,7 +621,6 @@
   margin-bottom: 0.5rem;
 }
 
-/* Detail Input Styles */
 .detail-input,
 .detail-textarea {
   padding: 0.75rem;
@@ -576,7 +637,6 @@
   min-height: 80px;
 }
 
-/* Details Actions */
 .details-actions {
   padding: 1.5rem 2rem 2rem 2rem;
   border-top: 1px solid #e5e7eb;
@@ -650,6 +710,21 @@
   text-align: center;
 }
 
+/* Disabled States */
+.submit-btn:disabled,
+.cancel-btn:disabled,
+.add-btn:disabled,
+.export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
 /* Animations */
 @keyframes modalSlideIn {
   from {
@@ -662,7 +737,7 @@
   }
 }
 
-/* Focus states for accessibility */
+/* Focus States */
 .tab-btn:focus,
 .add-btn:focus,
 .export-btn:focus,
@@ -674,6 +749,11 @@
 .close-btn:focus {
   outline: 2px solid #209bde;
   outline-offset: 2px;
+}
+
+/* Global Transitions */
+* {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Responsive Design */
@@ -714,7 +794,24 @@
     gap: 0.5rem;
   }
 
-  /* Details Modal Responsive */
+  .balance-info {
+    min-width: 70px;
+  }
+  
+  .balance-bar {
+    width: 50px;
+    height: 4px;
+  }
+  
+  .balance-numbers {
+    font-size: 0.8rem;
+  }
+  
+  .total-remaining {
+    font-size: 0.9rem;
+    padding: 0.2rem 0.5rem;
+  }
+
   .details-modal {
     width: 95vw;
     max-height: 95vh;
@@ -800,39 +897,16 @@
     min-height: 40px;
     min-width: 130px;
   }
-}
 
-/* Additional improvements */
-.data-table tbody tr:hover {
-  background-color: #f9fafb;
-}
-
-/* Improved button disabled states */
-.submit-btn:disabled,
-.cancel-btn:disabled,
-.add-btn:disabled,
-.export-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Loading states */
-.loading {
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-/* Better text selection */
-.details-content {
-  user-select: text;
-}
-
-.data-table {
-  user-select: none;
-}
-
-/* Smooth transitions */
-* {
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  .data-table {
+    min-width: 900px; /* Increased for balance table */
+  }
+  
+  .balance-info {
+    min-width: 60px;
+  }
+  
+  .balance-numbers {
+    font-size: 0.75rem;
+  }
 }
