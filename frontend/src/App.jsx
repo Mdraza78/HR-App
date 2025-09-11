@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Sidebar from "./Components/Sidebar/Sidebar";
 import Dashboard from "./Components/Dashboard/Dashboard";
 import EmployeeManagement from "./Components/EmployeeManagement/EmployeeManagement";
+import AttendanceLeave from "./Components/AttendanceLeave/AttendanceLeave";
 import "./App.css";
 
 function App() {
@@ -44,12 +45,7 @@ function App() {
             />
             <Route 
               path="/attendance" 
-              element={
-                <div style={{ padding: '2rem' }}>
-                  <h1>Attendance & Leave</h1>
-                  <p>Attendance & leave content coming soon...</p>
-                </div>
-              } 
+              element={<AttendanceLeave/>} 
             />
             <Route 
               path="/recruitment" 
